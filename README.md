@@ -27,7 +27,7 @@ I'm especially interested in how AI can contribute to better healthcare and a mo
 - 🧠 Curious about computer vision, NLP and generative AI.
 - 🎨 Learning creative coding, 3D design and animation.
 - 🤍 Student ambassador for SOS Children's Villages.
-- 🏆 Second place at the IEEE WIE Affinity Group Ideathon.
+
 
 When I'm away from datasets and notebooks, you'll probably find me exploring fictional worlds or finding ways to turn them into creative projects.
 
