@@ -1,0 +1,159 @@
+name: My contribution cat
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/cat.yml'
+  schedule:
+    - cron: '17 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  draw-cat:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Draw my little contribution garden
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const {owner, repo} = context.repo
+
+            const {user} = await github.graphql(`
+              query($login:String!) {
+                user(login:$login) {
+                  contributionsCollection {
+                    contributionCalendar {
+                      weeks {
+                        contributionDays {
+                          weekday
+                          contributionLevel
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            `, {login:owner})
+
+            const weeks =
+              user.contributionsCollection.contributionCalendar.weeks
+
+            const colors = {
+              NONE: '#a79bca33',
+              FIRST_QUARTILE: '#d3befb',
+              SECOND_QUARTILE: '#af8bed',
+              THIRD_QUARTILE: '#9058cd',
+              FOURTH_QUARTILE: '#6730a4'
+            }
+
+            const w = weeks.length * 16
+
+            let svg = `<svg xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 ${w} 156">`
+
+            weeks.forEach((week,x) => {
+              for (const d of week.contributionDays) {
+                svg += `<rect
+                  x="${16*x+1}"
+                  y="${42+16*d.weekday}"
+                  width="14" height="14" rx="3"
+                  fill="${colors[d.contributionLevel]}"/>`
+              }
+            })
+
+            svg += `<g>
+              <animateTransform
+                attributeName="transform"
+                type="translate"
+                values="27 42;${w-27} 42;27 42"
+                dur="32s"
+                repeatCount="indefinite"/>
+
+              <g fill="#f49b53">
+                <animateTransform
+                  attributeName="transform"
+                  type="scale"
+                  values="1 1;-1 1;1 1"
+                  keyTimes="0;0.5;1"
+                  calcMode="discrete"
+                  dur="32s"
+                  repeatCount="indefinite"/>
+
+                <!-- Tail -->
+                <path d="M-11 -12H-19V-17H-22V-24"
+                  fill="none"
+                  stroke="#f49b53"
+                  stroke-width="5"/>
+
+                <!-- Body and ears -->
+                <path d="M-14 -17H6V-29L12 -24H16L22 -29V-10H13V-5H-14Z"/>
+
+                <!-- Eyes and stripes -->
+                <path fill="#543448"
+                  d="M10 -19h3v4h-3z
+                  M18 -19h3v4h-3z
+                  M-9 -17h3v6h-3z
+                  M-2 -17h3v5h-3z"/>
+
+                <!-- Cream belly -->
+                <path fill="#fff0cf"
+                  d="M6 -13h14v3H13v5H6Z"/>
+
+                <!-- Walking paws -->
+                <path d="M-14 -6h6v6h-6zM6 -6h6v6H6z">
+                  <animateTransform
+                    attributeName="transform"
+                    type="translate"
+                    values="0 0;3 -3;0 0;-3 0;0 0"
+                    dur=".52s"
+                    repeatCount="indefinite"/>
+                </path>
+
+                <path d="M-9 -6h5v6h-5zM1 -6h5v6H1z">
+                  <animateTransform
+                    attributeName="transform"
+                    type="translate"
+                    values="0 0;-3 0;0 0;3 -3;0 0"
+                    dur=".52s"
+                    repeatCount="indefinite"/>
+                </path>
+              </g>
+            </g></svg>`
+
+            const path = 'cat.svg'
+            const branch = 'cat-art'
+
+            const optional = e => {
+              if (e.status !== 404) throw e
+            }
+
+            const ref = await github.rest.git.getRef({
+              owner, repo, ref:'heads/'+branch
+            }).catch(optional)
+
+            if (!ref) {
+              await github.rest.git.createRef({
+                owner, repo,
+                ref:'refs/heads/'+branch,
+                sha:context.sha
+              })
+            }
+
+            const old = await github.rest.repos.getContent({
+              owner, repo, path, ref:branch
+            }).catch(optional)
+
+            const content = Buffer.from(svg).toString('base64')
+
+            if (old?.data.content.replace(/\s/g,'') !== content) {
+              await github.rest.repos.createOrUpdateFileContents({
+                owner, repo, branch, path, content,
+                sha:old?.data.sha,
+                message:'Refresh contribution cat'
+              })
+            }
