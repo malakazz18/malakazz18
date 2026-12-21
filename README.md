@@ -169,7 +169,8 @@ I built an interactive 3D portfolio inspired by the beautiful landscapes of Tous
 It combines my love for technology, storytelling and creative design.
 
 <a href="https://malakazz18.github.io/My-Portfolio/">
-  <img width="100%" src="https://github.com/user-attachments/assets/5e1f8b28-354a-4f21-8b46-f27d6afa081f" alt="My interactive Toussaint-inspired portfolio"/>
+  <img width="1860" height="876" alt="image" src="https://github.com/user-attachments/assets/c8590b05-5263-4e62-9504-3c91c7ac5a2d" />
+
 </a>
 
 <div align="center">
