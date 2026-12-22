@@ -1463,6 +1463,10 @@
       x="833"
       y="58"
       width="14" height="14" rx="3"
+      fill="#6730a4"/><rect
+      x="833"
+      y="74"
+      width="14" height="14" rx="3"
       fill="#a79bca33"/><g>
   <animateTransform
     attributeName="transform"
